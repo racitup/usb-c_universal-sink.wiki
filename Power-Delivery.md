@@ -1,12 +1,12 @@
 # USB Power Delivery (PD)
-The PD 2.0 & 3.0 specs build on top of USB Type-C and USB3.1 specs. PD 3.0 is a backward compatible development of 2.0.
+The PD 2.0 & 3.0 specs build on top of USB Type-C and USB3.1 specs. PD 3.0 is a backward compatible development of 2.0.\
 PD 1.0 was built on top of USB 2.0 and is a development of BC 1.2 and is disregarded here.
 
 ## Physical Layer
-Single-wire half-duplex with collision avoidance on a single CC pin.
-Transmit order is lsb first and lsB first.
-Tristate transceiver pin.
-Max slew rate or minimum transition time (tRise/tFall) = 300nsec
+Single-wire half-duplex with collision avoidance on a single CC pin.\
+Transmit order is lsb first and lsB first.\
+Tristate transceiver pin.\
+Max slew rate or minimum transition time (tRise/tFall) = 300nsec\
 It is expected the TX will have an output resistor, then capacitor to ground to act as low pass filter to limit slew rate. Also a resistor in parallel with the capacitor to discharge when tristated
 
 ### Biphase Mark Coding (BMC)
@@ -16,9 +16,9 @@ It is expected the TX will have an output resistor, then capacitor to ground to 
 
 [to decode you could trigger on each transition and time the gap: 2xshort = 1, 1xlong = 0]
 
-Since we're BMC coding, absolute voltage and polarity is not important. 1.05V < vSwing < 1.2V
-TX output impedance 33 ohms < zDriver < 75 ohms
-RX capacitance when tristated: 200pF < cReceiver < 600pF
+Since we're BMC coding, absolute voltage and polarity is not important. 1.05V < vSwing < 1.2V\
+TX output impedance 33 ohms < zDriver < 75 ohms\
+RX capacitance when tristated: 200pF < cReceiver < 600pF\
 270 < fBitRate (300) < 330 kbps (before BMC encoding)
 
 Compatible MCU modules?
