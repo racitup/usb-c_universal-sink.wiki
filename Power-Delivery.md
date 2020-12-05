@@ -5,6 +5,23 @@ PD 1.0 was built on top of USB 2.0 and is a development of BC 1.2 and is disrega
 ## Physical Layer
 Single-wire half-duplex with collision avoidance on a single CC pin.
 Transmit order is lsb first and lsB first.
+Tristate transceiver pin.
+Max slew rate or minimum transition time (tRise/tFall) = 300nsec
+It is expected the TX will have an output resistor, then capacitor to ground to act as low pass filter to limit slew rate. Also a resistor in parallel with the capacitor to discharge when tristated
+
+### Biphase Mark Coding (BMC)
+ - There is a transition on every bit boundary
+ - For ones, there is a transition in the middle of the bit
+ - For zeros, there is no transition in the middle
+
+[to decode you could trigger on each transition and time the gap: 2xshort = 1, 1xlong = 0]
+
+Since we're BMC coding, absolute voltage and polarity is not important. 1.05V < vSwing < 1.2V
+TX output impedance 33 ohms < zDriver < 75 ohms
+RX capacitance when tristated: 200pF < cReceiver < 600pF
+270 < fBitRate (300) < 330 kbps (before BMC encoding)
+
+Compatible MCU modules?
 
 ## Data Link Layer
 
@@ -15,21 +32,7 @@ Frame structure:
  - CRC
  - End of Packet (EOP)
 
-#### Preamble (not encoded)
-
-Receiver clock recovery from the preamble
-
-Start with 0bit, ends with 1bit, 64bits long, alternating
-
-#### SOP
-
-Four K-codes (see below): Sync-1, Sync-1, Sync-1, Sync-2
-
-#### CRC
-
-Biphase Mark Coding (BMC) calculated AFTER coding as below, hence can be validated before decoding. BMC is calculated on everything including preamble
-
-#### 4b5b Coding
+### Coding & Symbols
 
 Except preamble, everything (including CRC) is encoded with 4b5b code: 4 data bits are coded as 5bit symbols on the wire
 
@@ -84,6 +87,44 @@ Are constructed from fixed sequences of FOUR K-codes:
  - SOP''_Debug
 
 MAY accept a single corrupt K-code in an ordered set, more than that is invalid
+
+#### Preamble (not encoded)
+
+Receiver clock recovery from the preamble
+
+Start with 0bit, ends with 1bit, 64bits long, alternating
+
+#### SOPs
+
+Four K-codes in transmission order:
+| Name | K-code 1 | K-code 2 | K-code 3 | K-code 4 | Note |
+|--|--|--|--|--|--|
+| SOP | Sync-1 | Sync-1 | Sync-1 | Sync-2 | PD Host & Device comms |
+| SOP' | Sync-1 | Sync-1 | Sync-3 | Sync-3 | Vconn Powered Device (VPD) / Cable comms |
+| SOP'' | Sync-1 | Sync-3 | Sync-1 | Sync-3 | VPD / Cable comms |
+| SOP'_Debug | Sync-1 | RST-2 | RST-2 | Sync-3 | Undefined operation |
+| SOP''_Debug | Sync-1 | RST-2 | Sync-3 | Sync-2 | Undefined operation |
+
+#### Payload
+
+?
+
+#### CRC
+
+Biphase Mark Coding (BMC) calculated AFTER coding, hence can be validated before decoding. BMC is calculated on everything including preamble
+CRC-32 polynomial = 0x04C1 1DB7
+CRC-32 Initial value = 0xFFFF FFFF
+
+#### EOP
+
+Single EOP K-code and signals the CRC can be checked
+
+#### Hard Reset & Cable Reset
+
+| Name | K-code 1 | K-code 2 | K-code 3 | K-code 4 | Note |
+|--|--|--|--|--|--|
+| Hard Reset | RST-1 | RST-1 | RST-1 | RST-2 | EOP, frame gap, reset frame, tristate, reset, wait. Affects all parties |
+| Cable Reset | RST-1 | Sync-1 | RST-1 | Sync-3 | Affects cable only |
 
 ## Protocol Layer
 
