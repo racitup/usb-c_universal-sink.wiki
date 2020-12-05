@@ -10,6 +10,7 @@ Max slew rate or minimum transition time (tRise/tFall) = 300nsec\
 It is expected the TX will have an output resistor, then capacitor to ground to act as low pass filter to limit slew rate. Also a resistor in parallel with the capacitor to discharge when tristated
 
 ### Biphase Mark Coding (BMC)
+Biphase Mark Coding (BMC) is calculated on everything including preamble
  - There is a transition on every bit boundary
  - For ones, there is a transition in the middle of the bit
  - For zeros, there is no transition in the middle
@@ -24,7 +25,6 @@ RX capacitance when tristated: 200pF < cReceiver < 600pF\
 Compatible MCU modules?
 
 ## Data Link Layer
-
 Frame structure:
  - Preamble
  - Start of Packet (SOP)
@@ -33,12 +33,10 @@ Frame structure:
  - End of Packet (EOP)
 
 ### Coding & Symbols
-
-Except preamble, everything (including CRC) is encoded with 4b5b code: 4 data bits are coded as 5bit symbols on the wire
-
+Except preamble, everything (including CRC) is encoded with 4b5b code: 4 data bits are coded as 5bit symbols on the wire\
 Code table including special symbols (K-codes) and invalid symbols are on page 69 of PD3.0 and below
 
-Table 5-1 4b5b Symbol Encoding
+Table 5-1 4b5b Symbol Encoding\
 | Name | 4b Symbol | 5b Symbol | Description |
 |--|--|--|--|
 | 0 | 0000 | 11110 | hex data 0 |
@@ -75,9 +73,7 @@ Table 5-1 4b5b Symbol Encoding
 | Reserved | Error | 11111 | Shall Not be used |
 
 #### Special Messages / Ordered Sets
-
-Are constructed from fixed sequences of FOUR K-codes:
-
+Are constructed from fixed sequences of FOUR K-codes:\
  - Cable Reset
  - Hard Reset
  - SOP
@@ -89,13 +85,10 @@ Are constructed from fixed sequences of FOUR K-codes:
 MAY accept a single corrupt K-code in an ordered set, more than that is invalid
 
 #### Preamble (not encoded)
-
-Receiver clock recovery from the preamble
-
+Receiver clock recovery from the preamble\
 Start with 0bit, ends with 1bit, 64bits long, alternating
 
 #### SOPs
-
 Four K-codes in transmission order:
 | Name | K-code 1 | K-code 2 | K-code 3 | K-code 4 | Note |
 |--|--|--|--|--|--|
@@ -105,25 +98,26 @@ Four K-codes in transmission order:
 | SOP'_Debug | Sync-1 | RST-2 | RST-2 | Sync-3 | Undefined operation |
 | SOP''_Debug | Sync-1 | RST-2 | Sync-3 | Sync-2 | Undefined operation |
 
-#### Payload
+#### Packet Payload (Header + Data)
 
 ?
 
 #### CRC
-
-Biphase Mark Coding (BMC) calculated AFTER coding, hence can be validated before decoding. BMC is calculated on everything including preamble
-CRC-32 polynomial = 0x04C1 1DB7
-CRC-32 Initial value = 0xFFFF FFFF
+Calculated on Payload only and appended\
+CRC-32 polynomial = 0x04C1 1DB7\
+CRC-32 Initial value = 0xFFFF FFFF\
+Remainder inverted\
+Residual is fixed = 0xC704 DD7B\
+Also used in USB 3.2
 
 #### EOP
-
 Single EOP K-code and signals the CRC can be checked
 
 #### Hard Reset & Cable Reset
-
+Sequence: EOP, frame gap, reset frame, tristate, reset, wait.\
 | Name | K-code 1 | K-code 2 | K-code 3 | K-code 4 | Note |
 |--|--|--|--|--|--|
-| Hard Reset | RST-1 | RST-1 | RST-1 | RST-2 | EOP, frame gap, reset frame, tristate, reset, wait. Affects all parties |
+| Hard Reset | RST-1 | RST-1 | RST-1 | RST-2 | Affects all parties |
 | Cable Reset | RST-1 | Sync-1 | RST-1 | Sync-3 | Affects cable only |
 
 ## Protocol Layer
