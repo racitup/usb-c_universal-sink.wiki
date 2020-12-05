@@ -7,26 +7,33 @@ Single-wire half-duplex with collision avoidance on a single CC pin.
 Transmit order is lsb first and lsB first.
 
 ## Data Link Layer
-Frame structure: Preamble, Start of Packet (SOP), Payload (Message Header & Data), CRC, End of Packet (EOP)
 
-CRC: Biphase Mark Coding (BMC) calculated AFTER coding as below, hence can be validated before decoding. BMC is calculated on everything including preamble
+Frame structure:
+ - Preamble
+ - Start of Packet (SOP)
+ - Payload (Message Header & Data)
+ - CRC
+ - End of Packet (EOP)
+
+#### Preamble (not encoded)
 
 Receiver clock recovery from the preamble
 
+Start with 0bit, ends with 1bit, 64bits long, alternating
+
+#### SOP
+
+Four K-codes (see below): Sync-1, Sync-1, Sync-1, Sync-2
+
+#### CRC
+
+Biphase Mark Coding (BMC) calculated AFTER coding as below, hence can be validated before decoding. BMC is calculated on everything including preamble
+
+#### 4b5b Coding
+
 Except preamble, everything (including CRC) is encoded with 4b5b code: 4 data bits are coded as 5bit symbols on the wire
 
-Code table including special symbols (K-codes: Sync1,2,3, RST1,2 and EOP) and invalid symbols are on page 69 of PD3.0 and below
-
-Special messages are constructed from fixed sequences of FOUR K-codes (called ordered sets):
- - Cable Reset
- - Hard Reset
- - SOP
- - SOP'
- - SOP'_Debug
- - SOP''
- - SOP''_Debug
-
-MAY accept a single corrupt K-code in an ordered set, more than that is invalid
+Code table including special symbols (K-codes) and invalid symbols are on page 69 of PD3.0 and below
 
 Table 5-1 4b5b Symbol Encoding
 | Name | 4b Symbol | 5b Symbol | Description |
@@ -64,9 +71,19 @@ Table 5-1 4b5b Symbol Encoding
 | Reserved | Error | 10000 | Shall Not be used |
 | Reserved | Error | 11111 | Shall Not be used |
 
-###Frames
-Preamble: start with 0bit, ends with 1bit, 64bits long, alternating
-SOP: Sync-1, Sync-1, Sync-1, Sync-2
+#### Special Messages / Ordered Sets
+
+Are constructed from fixed sequences of FOUR K-codes:
+
+ - Cable Reset
+ - Hard Reset
+ - SOP
+ - SOP'
+ - SOP'_Debug
+ - SOP''
+ - SOP''_Debug
+
+MAY accept a single corrupt K-code in an ordered set, more than that is invalid
 
 ## Protocol Layer
 
